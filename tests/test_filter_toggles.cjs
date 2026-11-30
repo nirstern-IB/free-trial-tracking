@@ -12,10 +12,12 @@ for (const [id, toggle, param, query] of [
   ['hide-unreal-btn', 'toggleHideUnreal', 'hideUnrealParam', '&hide_unreal=1'],
 ]) {
   test(`${id} exposes and updates its visible and accessible state`, () => {
+    const defaultOn = id === 'hide-unreal-btn';
     const markup = html.match(new RegExp(`<button[^>]*id="${id}"[\\s\\S]*?<\\/button>`))?.[0];
     assert.ok(markup, 'filter button exists');
-    assert.match(markup, /aria-pressed="false"/);
-    assert.match(markup, /class="toggle-state"[^>]*>Off<\/span>/);
+    assert.match(markup, new RegExp(`aria-pressed="${defaultOn}"`));
+    assert.match(markup, new RegExp(`class="toggle-state"[^>]*>${defaultOn ? 'On' : 'Off'}<\\/span>`));
+    assert.equal(markup.includes('class="filter-toggle active"'), defaultOn);
 
     const classes = new Set();
     const state = { textContent: 'Off' };
@@ -32,18 +34,18 @@ for (const [id, toggle, param, query] of [
     vm.runInContext(script, context);
     context.loadData = () => { loads += 1; };
 
-    assert.equal(context[param](), '');
+    assert.equal(context[param](), defaultOn ? query : '');
     context[toggle]();
-    assert.equal(button['aria-pressed'], 'true');
-    assert.equal(state.textContent, 'On');
-    assert.ok(classes.has('active'));
-    assert.equal(context[param](), query);
+    assert.equal(button['aria-pressed'], String(!defaultOn));
+    assert.equal(state.textContent, defaultOn ? 'Off' : 'On');
+    assert.equal(classes.has('active'), !defaultOn);
+    assert.equal(context[param](), defaultOn ? '' : query);
 
     context[toggle]();
-    assert.equal(button['aria-pressed'], 'false');
-    assert.equal(state.textContent, 'Off');
-    assert.ok(!classes.has('active'));
-    assert.equal(context[param](), '');
+    assert.equal(button['aria-pressed'], String(defaultOn));
+    assert.equal(state.textContent, defaultOn ? 'On' : 'Off');
+    assert.equal(classes.has('active'), defaultOn);
+    assert.equal(context[param](), defaultOn ? query : '');
     assert.equal(loads, 2);
   });
 }

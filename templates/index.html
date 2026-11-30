@@ -535,8 +535,8 @@
     <span class="toggle-track" aria-hidden="true"></span><span>New agents only</span><span class="toggle-state">Off</span>
   </button>
 
-  <button class="filter-toggle" id="hide-unreal-btn" type="button" aria-pressed="false" onclick="toggleHideUnreal()" title="Exclude builds with 'Unreal' in the title">
-    <span class="toggle-track" aria-hidden="true"></span><span>Hide Unreal builds</span><span class="toggle-state">Off</span>
+  <button class="filter-toggle active" id="hide-unreal-btn" type="button" aria-pressed="true" onclick="toggleHideUnreal()" title="Exclude builds with 'Unreal' in the title">
+    <span class="toggle-track" aria-hidden="true"></span><span>Hide Unreal builds</span><span class="toggle-state">On</span>
   </button>
 
   <div class="quick-ranges">
@@ -632,7 +632,7 @@ const PLOTLY_CONFIG = { displayModeBar: false, responsive: true };
 // ── Filter state ───────────────────────────────────────────────────────────
 let activeFilter = null; // { type: 'email'|'license_key', value: '...' }
 let newAgentsOnly = false;
-let hideUnreal = false;
+let hideUnreal = true;
 
 function toggleNewAgentsOnly() {
   newAgentsOnly = !newAgentsOnly;
