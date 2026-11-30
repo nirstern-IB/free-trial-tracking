@@ -449,7 +449,48 @@
       text-decoration-color: #ffa726;
     }
 
-    /* ── New-agents toggle ─────────────────────────── */
+    /* ── Filter toggles ────────────────────────────── */
+    .controls .filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #252836;
+      color: #c0c4d8;
+      border: 1px solid #3a3d50;
+      padding: 6px 10px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .controls .filter-toggle:hover { background: #303449; border-color: #8b8fa8; }
+    .controls .filter-toggle:focus-visible { outline: 2px solid #7986cb; outline-offset: 2px; }
+    .controls .filter-toggle.active {
+      background: #27492c;
+      border-color: #66bb6a;
+      color: #fff;
+    }
+    .controls .filter-toggle.active:hover { background: #315a36; }
+    .filter-toggle .toggle-track {
+      width: 26px;
+      height: 15px;
+      border-radius: 9px;
+      background: #596075;
+      position: relative;
+      flex: none;
+    }
+    .filter-toggle .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.15s;
+    }
+    .filter-toggle.active .toggle-track { background: #66bb6a; }
+    .filter-toggle.active .toggle-track::after { transform: translateX(11px); }
+    .filter-toggle .toggle-state { font-weight: 600; min-width: 20px; }
     .toggle-btn {
       background: #252836;
       color: #8b8fa8;
@@ -490,12 +531,12 @@
   </div>
   <button id="apply-btn" onclick="loadData()">Apply</button>
 
-  <button class="toggle-btn" id="new-agents-btn" onclick="toggleNewAgentsOnly()" title="Show only agents whose first-ever build falls in the selected date range">
-    New agents only
+  <button class="filter-toggle" id="new-agents-btn" type="button" aria-pressed="false" onclick="toggleNewAgentsOnly()" title="Show only agents whose first-ever build falls in the selected date range">
+    <span class="toggle-track" aria-hidden="true"></span><span>New agents only</span><span class="toggle-state">Off</span>
   </button>
 
-  <button class="toggle-btn" id="hide-unreal-btn" onclick="toggleHideUnreal()" title="Exclude builds with 'Unreal' in the title">
-    Hide Unreal builds
+  <button class="filter-toggle" id="hide-unreal-btn" type="button" aria-pressed="false" onclick="toggleHideUnreal()" title="Exclude builds with 'Unreal' in the title">
+    <span class="toggle-track" aria-hidden="true"></span><span>Hide Unreal builds</span><span class="toggle-state">Off</span>
   </button>
 
   <div class="quick-ranges">
@@ -595,14 +636,21 @@ let hideUnreal = false;
 
 function toggleNewAgentsOnly() {
   newAgentsOnly = !newAgentsOnly;
-  document.getElementById("new-agents-btn").classList.toggle("active", newAgentsOnly);
+  updateFilterToggle("new-agents-btn", newAgentsOnly);
   loadData();
 }
 
 function toggleHideUnreal() {
   hideUnreal = !hideUnreal;
-  document.getElementById("hide-unreal-btn").classList.toggle("active", hideUnreal);
+  updateFilterToggle("hide-unreal-btn", hideUnreal);
   loadData();
+}
+
+function updateFilterToggle(id, on) {
+  const button = document.getElementById(id);
+  button.classList.toggle("active", on);
+  button.setAttribute("aria-pressed", String(on));
+  button.querySelector(".toggle-state").textContent = on ? "On" : "Off";
 }
 
 function newAgentsParam() {
