@@ -34,6 +34,15 @@ class SampleDataTests(unittest.TestCase):
         self.assertIn(b"Sample data", response.data)
         self.assertNotIn(b'href="/logout"', response.data)
 
+    def test_dashboard_title_matches_requested_name(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        for tag in (b"title", b"h1"):
+            with self.subTest(tag=tag):
+                actual = re.search(rb"<" + tag + rb">([^<]+)</" + tag + rb">", response.data)
+                self.assertIsNotNone(actual)
+                self.assertEqual(actual.group(1), b"Incredibuild Free Trial Dashboard")
+
     def test_dashboard_defaults_to_last_30_days(self):
         response = self.client.get("/")
         expected_start = (date.today() - timedelta(days=30)).isoformat()
