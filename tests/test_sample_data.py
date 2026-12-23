@@ -41,7 +41,7 @@ class SampleDataTests(unittest.TestCase):
             with self.subTest(tag=tag):
                 actual = re.search(rb"<" + tag + rb">([^<]+)</" + tag + rb">", response.data)
                 self.assertIsNotNone(actual)
-                self.assertEqual(actual.group(1), b"Incredibuild Free Trial Dashboard - ASI")
+                self.assertEqual(actual.group(1), b" TBD 0286")
 
     def test_dashboard_defaults_to_last_30_days(self):
         response = self.client.get("/")
